@@ -1,0 +1,108 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(cuid())
+  username     String   @unique
+  passwordHash String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model AppConfig {
+  id        String   @id @default(cuid())
+  key       String   @unique
+  value     String
+  secret    Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model OpenListConnection {
+  id        String   @id @default(cuid())
+  name      String
+  baseUrl   String
+  token     String
+  enabled   Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model RenameTask {
+  id              String         @id @default(cuid())
+  rootPath        String
+  status          String
+  recursive       Boolean        @default(true)
+  totalCount      Int            @default(0)
+  plannedCount    Int            @default(0)
+  successCount    Int            @default(0)
+  failedCount     Int            @default(0)
+  rollbackCount   Int            @default(0)
+  interruptReason String?
+  createdAt       DateTime       @default(now())
+  startedAt       DateTime?
+  finishedAt      DateTime?
+  interruptedAt   DateTime?
+  actions         RenameAction[]
+  logs            TaskLog[]
+}
+
+model RenameAction {
+  id                  String   @id @default(cuid())
+  taskId              String
+  task                RenameTask @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  srcDir              String
+  oldName             String
+  newName             String
+  oldPath             String
+  newPath             String
+  mediaType           String
+  status              String
+  enabled             Boolean  @default(true)
+  tmdbId              Int?
+  tmdbType            String?
+  title               String?
+  year                Int?
+  season              Int?
+  episode             Int?
+  subtitleGroup       String?
+  confidence          Float?
+  reason              String?
+  error               String?
+  pairedVideoActionId String?
+  orderIndex          Int
+  executedAt          DateTime?
+  rollbackAt          DateTime?
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  @@index([taskId])
+  @@index([status])
+  @@index([oldPath])
+  @@index([newPath])
+}
+
+model TaskLog {
+  id        String   @id @default(cuid())
+  taskId    String
+  task      RenameTask @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  level     String
+  message   String
+  context   String?
+  createdAt DateTime @default(now())
+
+  @@index([taskId])
+}
+
+model TaskLock {
+  id       String   @id
+  taskId   String
+  rootPath  String
+  lockedAt DateTime @default(now())
+}

@@ -1,0 +1,20 @@
+services:
+  openlist-renamer:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    container_name: openlist-renamer
+    restart: unless-stopped
+    ports:
+      - "0.0.0.0:8088:80"
+    environment:
+      NODE_ENV: "production"
+      DATABASE_URL: "file:/app/data/app.db"
+      COOKIE_SECURE: "false"
+      TMDB_ACCESS_TOKEN: ""
+      AI_BASE_URL: "https://api.openai.com/v1"
+      AI_API_KEY: ""
+      AI_MODEL: "gpt-4.1-mini"
+    volumes:
+      - ./data:/app/data
+      - ./logs:/app/logs

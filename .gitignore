@@ -1,0 +1,32 @@
+node_modules/
+
+# Build outputs and caches
+dist/
+frontend/dist/
+backend/dist/
+coverage/
+*.tsbuildinfo
+.turbo/
+.vite/
+
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+
+# Runtime data
+data/
+logs/
+*.log
+*.sqlite
+*.sqlite3
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+
+# OS/editor noise
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
